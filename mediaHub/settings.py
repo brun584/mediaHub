@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-idt93hvcvpa)0hctgwab+##xk61b(t9!_z3*ni=i$$rfkjs@vk
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -40,26 +40,39 @@ INSTALLED_APPS = [
     'accounts',
     'media_assets',
     'cloudinary',
+    'mediampesa',
 ]
 
+# register our custom user model 
 AUTH_USER_MODEL = 'accounts.User'
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Register Login URL 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'media_assets:dashboard'
 LOGOUT_REDIRECT_URL = 'accounts:login'
 
 import cloudinary
 from decouple import config
-# Use safe defaults so missing environment variables don't raise at import time.
-# For production, set these env vars or use a .env file with python-decouple.
 CLOUDINARY_CONFIGS = {
-    'cloud_name': config('CLOUDINARY_CLOUD_NAME', default=''),
-    'api_key': config('CLOUDINARY_API_KEY', default=''),
-    'api_secret': config('CLOUDINARY_API_SECRET', default=''),
+    'cloud_name' : config('CLOUDINARY_CLOUD_NAME'),
+    'api_key' : config('CLOUDINARY_API_KEY'),
+    'api_secret' : config('CLOUDINARY_API_SECRET'),
 }
-if CLOUDINARY_CONFIGS['cloud_name'] and CLOUDINARY_CONFIGS['api_key'] and CLOUDINARY_CONFIGS['api_secret']:
+if CLOUDINARY_CONFIGS['cloud_name']:
     cloudinary.config(**CLOUDINARY_CONFIGS)
+
+import os 
+from dotenv import load_dotenv 
+load_dotenv()
+# environment configs for emails sending 
+EMAIL_BACKEND=os.getenv("EMAIL_BACKEND")
+EMAIL_HOST=os.getenv("EMAIL_HOST")
+EMAIL_PORT=os.getenv("EMAIL_PORT")
+EMAIL_USE_TLS=os.getenv("EMAIL_USE_TLS") == "True"
+EMAIL_HOST_USER=os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD=os.getenv("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL=os.getenv("DEFAULT_FROM_EMAIL")
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
